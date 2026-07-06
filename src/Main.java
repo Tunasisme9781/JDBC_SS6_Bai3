@@ -4,116 +4,139 @@ import java.util.regex.Pattern;
 public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
+        String[] danhSachBienSo = new String[0]; // Khởi tạo mảng ban đầu rỗng
 
-        // Khởi tạo các biến lưu thông tin người dùng (Ban đầu để trống)
-        String hoTen = "";
-        String email = "";
-        String soDienThoai = "";
-        String matKhau = "";
-
-        // Định nghĩa các biểu thức Regex mẫu
-        // 1. Email: chữ_số@chữ_số.chữ_số (Ví dụ: abc@gmail.com)
-        String emailRegex = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$";
-
-        // 2. Số điện thoại VN: Bắt đầu bằng 0, theo sau là 9 chữ số nữa (Tổng 10 số). Ví dụ các đầu số: 03, 05, 07, 08, 09
-        String sdtRegex = "^0[35789]\\d{8}$";
-
-        // 3. Mật khẩu: Ít nhất 8 ký tự, chứa ít nhất: 1 chữ hoa, 1 chữ thường, 1 chữ số, 1 ký tự đặc biệt
-        String matKhauRegex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
+        // Regex kiểm tra định dạng biển số xe dạng: 30F-123.45 hoặc 29AA-123.45
+        // - ^\d{2}: 2 chữ số đầu (Mã tỉnh)
+        // - [A-Z]{1,2}: 1 hoặc 2 chữ cái (Sê-ri đăng ký)
+        // - -: dấu gạch ngang
+        // - \d{3}\.\d{2}$: 3 chữ số, dấu chấm, 2 chữ số
+        String bienSoRegex = "^\\d{2}[A-Z]{1,2}-\\d{3}\\.\\d{2}$";
 
         int choice;
 
         do {
-            System.out.println("\n***************** QUẢN LÝ NGƯỜI DÙNG *****************");
-            System.out.println("1. Nhập thông tin người dùng");
-            System.out.println("2. Chuẩn hóa họ tên");
-            System.out.println("3. Kiểm tra email hợp lệ");
-            System.out.println("4. Kiểm tra số điện thoại hợp lệ");
-            System.out.println("5. Kiểm tra mật khẩu hợp lệ");
+            System.out.println("\n***************** QUẢN LÝ BIỂN SỐ XE *****************");
+            System.out.println("1. Thêm các biển số xe");
+            System.out.println("2. Hiển thị danh sách biển số xe");
+            System.out.println("3. Tìm kiếm biển số xe");
+            System.out.println("4. Tìm biển số xe theo mã tỉnh");
+            System.out.println("5. Sắp xếp biển số xe tăng dần");
             System.out.println("6. Thoát");
             System.out.print("Lựa chọn của bạn: ");
 
             choice = scanner.nextInt();
-            scanner.nextLine(); // Đọc bỏ dòng trống sau khi nhập số
+            scanner.nextLine(); // Đọc bỏ ký tự xuống dòng thừa
 
             switch (choice) {
                 case 1:
-                    System.out.print("Nhập họ và tên: ");
-                    hoTen = scanner.nextLine();
-                    System.out.print("Nhập email: ");
-                    email = scanner.nextLine();
-                    System.out.print("Nhập số điện thoại: ");
-                    soDienThoai = scanner.nextLine();
-                    System.out.print("Nhập mật khẩu: ");
-                    matKhau = scanner.nextLine();
-                    System.out.println("=> Đã lưu thông tin tạm thời!");
+                    System.out.print("Nhập số lượng biển số xe muốn thêm: ");
+                    int n = scanner.nextInt();
+                    scanner.nextLine(); // Đọc bỏ ký tự xuống dòng
+
+                    // Tạo một mảng mới có kích thước bằng mảng cũ + số lượng phần tử thêm mới
+                    String[] mangMoi = new String[danhSachBienSo.length + n];
+
+                    // Sao chép các phần tử từ mảng cũ sang mảng mới (nếu có)
+                    System.arraycopy(danhSachBienSo, 0, mangMoi, 0, danhSachBienSo.length);
+
+                    // Nhập các biển số mới
+                    for (int i = danhSachBienSo.length; i < mangMoi.length; i++) {
+                        while (true) {
+                            System.out.print("Nhập biển số xe thứ " + (i + 1) + " (VD: 30F-123.45): ");
+                            String bs = scanner.nextLine().trim().toUpperCase(); // Tự động viết hoa
+
+                            if (Pattern.matches(bienSoRegex, bs)) {
+                                mangMoi[i] = bs;
+                                break;
+                            } else {
+                                System.out.println("Biển số không đúng định dạng (VD mẫu: 30F-123.45). Vui lòng nhập lại!");
+                            }
+                        }
+                    }
+                    danhSachBienSo = mangMoi; // Cập nhật lại mảng chính
+                    System.out.println("=> Thêm danh sách biển số xe thành công!");
                     break;
 
                 case 2:
-                    if (hoTen.isEmpty()) {
-                        System.out.println("Chưa có thông tin họ tên. Hãy nhập ở chức năng 1!");
+                    if (danhSachBienSo.length == 0) {
+                        System.out.println("Danh sách biển số xe đang trống!");
                     } else {
-                        // Tiến hành chuẩn hóa chuỗi
-                        String trimmed = hoTen.trim(); // Xóa khoảng trắng thừa ở 2 đầu
-                        String[] words = trimmed.split("\\s+"); // Tách các từ bởi 1 hoặc nhiều khoảng trắng
-                        StringBuilder sb = new StringBuilder();
-
-                        for (String word : words) {
-                            if (!word.isEmpty()) {
-                                // Viết hoa chữ cái đầu, viết thường các chữ cái sau
-                                String head = word.substring(0, 1).toUpperCase();
-                                String tail = word.substring(1).toLowerCase();
-                                sb.append(head).append(tail).append(" ");
-                            }
+                        System.out.println("--- DANH SÁCH BIỂN SỐ XE ---");
+                        for (int i = 0; i < danhSachBienSo.length; i++) {
+                            System.out.println((i + 1) + ". " + danhSachBienSo[i]);
                         }
-                        hoTen = sb.toString().trim(); // Cập nhật lại họ tên đã chuẩn hóa
-                        System.out.println("Họ tên sau khi chuẩn hóa: " + hoTen);
                     }
                     break;
 
                 case 3:
-                    if (email.isEmpty()) {
-                        System.out.println("Chưa nhập email!");
+                    if (danhSachBienSo.length == 0) {
+                        System.out.println("Danh sách trống!");
                     } else {
-                        boolean isValidEmail = Pattern.matches(emailRegex, email);
-                        if (isValidEmail) {
-                            System.out.println("Email '" + email + "' HỢP LỆ.");
-                        } else {
-                            System.out.println("Email KHÔNG hợp lệ! Định dạng đúng ví dụ: example@domain.com");
+                        System.out.print("Nhập biển số xe chính xác cần tìm: ");
+                        String tuKhoa = scanner.nextLine().trim().toUpperCase();
+                        boolean timThay = false;
+
+                        for (int i = 0; i < danhSachBienSo.length; i++) {
+                            if (danhSachBienSo[i].equals(tuKhoa)) {
+                                System.out.println("=> Tìm thấy biển số '" + tuKhoa + "' tại vị trí thứ " + (i + 1) + " trong danh sách.");
+                                timThay = true;
+                                break;
+                            }
+                        }
+                        if (!timThay) {
+                            System.out.println("=> Không tìm thấy biển số '" + tuKhoa + "' trong hệ thống.");
                         }
                     }
                     break;
 
                 case 4:
-                    if (soDienThoai.isEmpty()) {
-                        System.out.println("Chưa nhập số điện thoại!");
+                    if (danhSachBienSo.length == 0) {
+                        System.out.println("Danh sách trống!");
                     } else {
-                        boolean isValidSdt = Pattern.matches(sdtRegex, soDienThoai);
-                        if (isValidSdt) {
-                            System.out.println("Số điện thoại '" + soDienThoai + "' HỢP LỆ.");
+                        System.out.print("Nhập mã tỉnh cần tìm (2 chữ số đầu, VD: 29 hoặc 30): ");
+                        String maTinh = scanner.nextLine().trim();
+
+                        if (maTinh.length() != 2 || !Pattern.matches("^\\d{2}$", maTinh)) {
+                            System.out.println("Mã tỉnh không hợp lệ (Phải là số có 2 chữ số)!");
                         } else {
-                            System.out.println("Số điện thoại KHÔNG hợp lệ! Phải gồm 10 chữ số và bắt đầu bằng đầu số di động VN (03, 05, 07, 08, 09...)");
+                            System.out.println("--- Các biển số thuộc mã tỉnh " + maTinh + " ---");
+                            boolean coBienSo = false;
+                            for (String bs : danhSachBienSo) {
+                                // Kiểm tra xem chuỗi biển số có bắt đầu bằng mã tỉnh hay không
+                                if (bs.startsWith(maTinh)) {
+                                    System.out.println("- " + bs);
+                                    coBienSo = true;
+                                }
+                            }
+                            if (!coBienSo) {
+                                System.out.println("Không tìm thấy biển số nào thuộc tỉnh này.");
+                            }
                         }
                     }
                     break;
 
                 case 5:
-                    if (matKhau.isEmpty()) {
-                        System.out.println("Chưa nhập mật khẩu!");
+                    if (danhSachBienSo.length == 0) {
+                        System.out.println("Danh sách trống!");
                     } else {
-                        boolean isValidMk = Pattern.matches(matKhauRegex, matKhau);
-                        if (isValidMk) {
-                            System.out.println("Mật khẩu HỢP LỆ.");
-                        } else {
-                            System.out.println("Mật khẩu KHÔNG hợp lệ!");
-                            System.out.println("- Phải có tối thiểu 8 ký tự.");
-                            System.out.println("- Phải chứa ít nhất 1 chữ HOÁ, 1 chữ thường, 1 chữ số và 1 ký tự đặc biệt (@, $, !, %, *, ?, &).");
+                        // Thuật toán sắp xếp nổi bọt (Bubble Sort) áp dụng cho String
+                        for (int i = 0; i < danhSachBienSo.length - 1; i++) {
+                            for (int j = 0; j < danhSachBienSo.length - i - 1; j++) {
+                                // Sử dụng phương thức compareTo() để so sánh thứ tự chuỗi
+                                if (danhSachBienSo[j].compareTo(danhSachBienSo[j + 1]) > 0) {
+                                    String temp = danhSachBienSo[j];
+                                    danhSachBienSo[j] = danhSachBienSo[j + 1];
+                                    danhSachBienSo[j + 1] = temp;
+                                }
+                            }
                         }
+                        System.out.println("=> Đã sắp xếp danh sách biển số tăng dần. Chọn chức năng 2 để xem kết quả.");
                     }
                     break;
 
                 case 6:
-                    System.out.println("Tạm biệt!");
+                    System.out.println("Cảm ơn bạn đã sử dụng chương trình. Tạm biệt!");
                     break;
 
                 default:
